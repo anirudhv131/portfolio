@@ -307,7 +307,10 @@
     </div>
   </section>
 
-  <!-- ===================== INVESTMENTS ===================== -->
+  <!-- ===================== INVESTMENTS =====================
+       Currently hidden. Flip SHOW_INVESTMENTS to true in the script
+       at the bottom of this file to bring the tab back. Nothing here
+       needs to change. -->
   <section id="investments" class="tab-panel">
     <h2 class="panel-title rise" data-d="1">Investments</h2>
     <p class="panel-lede rise" data-d="2">A public record of individual equity and pair-trade positions, dated at initiation and marked to the latest available price.</p>
@@ -447,6 +450,18 @@
 <script>
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ============ feature flags ============
+   Set SHOW_INVESTMENTS to true to bring the Investments tab back.
+   When false, the nav link and the whole #investments section are removed
+   from the page before anything else runs, so no observers, counters, or
+   price fetches fire. The markup itself stays in the file, untouched. */
+const SHOW_INVESTMENTS = false;
+
+if(!SHOW_INVESTMENTS){
+  document.querySelector('.tabs a[data-tab="investments"]')?.remove();
+  document.getElementById('investments')?.remove();
+}
+
 /* ============ load-in ============ */
 requestAnimationFrame(() => document.body.classList.add('lit'));
 
@@ -507,8 +522,9 @@ function runCounters(scope){
 let investmentsBooted = false;
 function bootInvestments(){
   if(investmentsBooted) return;
-  investmentsBooted = true;
   const panel = document.getElementById('investments');
+  if(!panel) return;                 /* tab is hidden — nothing to boot */
+  investmentsBooted = true;
   runCounters(panel);
 
   const rows = [...panel.querySelectorAll('.tracker-row')];
@@ -587,6 +603,7 @@ async function fetchPrice(ticker){
 
 async function liveUpdate(){
   const rows = document.querySelectorAll('.tracker-row[data-ticker]');
+  if(!rows.length) return;           /* tab is hidden — no quotes to fetch */
   let updated = false;
   const rets = {};
 
@@ -616,6 +633,7 @@ async function liveUpdate(){
 
   const note = document.getElementById('feedNote');
   const deskline = document.getElementById('deskline');
+  if(!note || !deskline) return;
   if(updated){
     deskline.classList.add('live');
     note.textContent = 'Live · ' + new Date().toLocaleString('en-US');
